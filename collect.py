@@ -13,6 +13,7 @@ import urllib.parse
 import urllib.request
 
 CHANNELS = [
+    # کانال‌های قبلی و انتخابی خودت
     "v2rayngvpn",
     "FreakConfig",
     "VPNBaz",
@@ -29,12 +30,36 @@ CHANNELS = [
     "DirectVPN",
     "v2ray_outlineir",
     "FreeV2rays",
+    # ۲۲ کانال برتر جدید
+    "V2rayNGn",
+    "Outline_Vpn",
+    "ConfigV2rayNG",
+    "ConfigsHUB",
+    "AzadNetMETA",
+    "Surfboardv2ray",
+    "v2ray_reality_new",
+    "v2ray_configs_pool",
+    "v2rayng_org",
+    "v2rayNG_Config",
+    "configV2rayForFree",
+    "free4allVPN",
+    "v2ray_saz",
+    "V2ray_one",
+    "V2RAY_VMESS_free",
+    "ShadowProxy66",
+    "ProxyDaemi",
+    "Proxy_pj",
+    "Network_442",
+    "vpn_ioss",
+    "v2rayng_outline",
+    "v2rayng_vpnrog",
 ]
 
 XRAY_BIN = "./xray"
 TEST_URL = "http://www.gstatic.com/generate_204"
-MAX_TEST = 650
-MAX_WORKERS = 20
+MAX_TEST = 800
+MAX_SAVE = 300
+MAX_WORKERS = 25
 
 PATTERN = re.compile(
     r'(?:vless|vmess|trojan|ss)://[^\s<>"\'`]+',
@@ -49,6 +74,17 @@ SS_CIPHERS = {
 }
 
 
+def protocol_rank(uri):
+    low = uri.lower()
+    if low.startswith("vless://"):
+        return 0
+    if low.startswith("trojan://"):
+        return 1
+    if low.startswith("vmess://"):
+        return 2
+    return 3
+
+
 def b64decode_str(s):
     s = s.strip().replace("-", "+").replace("_", "/")
     s += "=" * ((4 - len(s) % 4) % 4)
@@ -59,6 +95,20 @@ def get_free_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
+
+
+def fetch_channel(ch):
+    try:
+        req = urllib.request.Request(
+            f"https://t.me/s/{ch}",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+        text = html.unescape(re.sub(r"<[^>]+>", "\n", raw))
+        return ch, PATTERN.findall(text), None
+    except Exception as e:
+        return ch, [], str(e)
 
 
 def build_stream(net, security, sni, fp, alpn, pbk, sid, spx, host, path, header_type, service_name, mode, address):
@@ -245,13 +295,6 @@ def parse_uri(uri):
     return None, "unknown"
 
 
-def shorten_err(msg):
-    if " > " in msg:
-        parts = [p.strip() for p in msg.split(" > ") if p.strip()]
-        return " > ".join(parts[-2:])
-    return msg
-
-
 def test_config(uri):
     outbound, reason = parse_uri(uri)
     if not outbound:
@@ -264,32 +307,37 @@ def test_config(uri):
         "outbounds": [outbound],
     }
     tmp_path = None
-    err_file = None
     proc = None
     try:
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
             json.dump(cfg, tf)
             tmp_path = tf.name
-        err_file = tempfile.TemporaryFile("w+", encoding="utf-8", errors="ignore")
-        proc = subprocess.Popen([XRAY_BIN, "run", "-c", tmp_path], stdout=err_file, stderr=subprocess.STDOUT)
-        time.sleep(0.5)
+        proc = subprocess.Popen(
+            [XRAY_BIN, "run", "-c", tmp_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        time.sleep(0.45)
         if proc.poll() is not None:
-            err_file.seek(0)
-            lines = [ln.strip() for ln in err_file.read().splitlines() if ln.strip()]
-            raw = lines[-1] if lines else "no output"
-            return ("xray_err", outbound.get("protocol", "?"), shorten_err(raw))
+            return ("xray_err", outbound.get("protocol", "?"), "")
 
         t0 = time.monotonic()
         res = subprocess.run(
-            ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "--socks5-hostname", f"127.0.0.1:{port}", "--connect-timeout", "4", "--max-time", "6", TEST_URL],
-            capture_output=True, text=True, timeout=9,
+            [
+                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                "--socks5-hostname", f"127.0.0.1:{port}",
+                "--connect-timeout", "3",
+                "--max-time", "5",
+                TEST_URL,
+            ],
+            capture_output=True, text=True, timeout=8,
         )
         code = res.stdout.strip()
         if code in ("200", "204"):
             return ("ok", str(int((time.monotonic() - t0) * 1000)), uri)
-        return ("curl_err", f"rc{res.returncode}_http{code}", (res.stderr or "").strip()[:100])
-    except Exception as e:
-        return ("exc", type(e).__name__, str(e)[:100])
+        return ("curl_err", code or "000", "")
+    except Exception:
+        return ("exc", "err", "")
     finally:
         if proc and proc.poll() is None:
             proc.terminate()
@@ -297,11 +345,6 @@ def test_config(uri):
                 proc.wait(timeout=1)
             except Exception:
                 proc.kill()
-        if err_file:
-            try:
-                err_file.close()
-            except Exception:
-                pass
         if tmp_path and os.path.exists(tmp_path):
             try:
                 os.unlink(tmp_path)
@@ -314,43 +357,43 @@ def main():
     print("Xray:", (ver.stdout or ver.stderr).splitlines()[0])
 
     found = {}
-    for ch in CHANNELS:
-        try:
-            req = urllib.request.Request(f"https://t.me/s/{ch}", headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                raw = resp.read().decode("utf-8", errors="ignore")
-            text = html.unescape(re.sub(r"<[^>]+>", "\n", raw))
-            for m in PATTERN.findall(text):
-                found[m.strip()] = True
-        except Exception as e:
-            print(f"@{ch}: err {e}")
+    empty_chs = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        for ch, matches, err in ex.map(fetch_channel, CHANNELS):
+            if err:
+                print(f"@{ch}: err ({err})")
+            elif not matches:
+                empty_chs.append(ch)
+            else:
+                before = len(found)
+                for m in matches:
+                    found[m.strip()] = True
+                print(f"@{ch}: {len(matches)} ({len(found) - before} new)")
 
-    candidates = list(found.keys())[:MAX_TEST]
-    print(f"Found {len(found)} unique | Testing {len(candidates)}")
+    if empty_chs:
+        print("Empty channels (0 configs):", ", ".join(empty_chs))
+
+    # اولویت با VLESS، بعد Trojan، بعد VMess، آخر Shadowsocks
+    candidates = sorted(found.keys(), key=protocol_rank)[:MAX_TEST]
+    print(f"\nFound {len(found)} unique | Testing top {len(candidates)}...")
 
     working = []
     stats = Counter()
-    errs = Counter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         for status, tag, detail in ex.map(test_config, candidates):
             stats[status] += 1
             if status == "ok":
                 working.append((int(tag), detail))
-            else:
-                errs[f"{status}:{tag} | {detail}"] += 1
 
     print("Stats:", dict(stats))
-    if errs:
-        print("--- TOP ERRORS ---")
-        for k, v in errs.most_common(5):
-            print(f"[{v}] {k}")
-    print(f"Working: {len(working)} / {len(candidates)}")
+    working.sort(key=lambda x: x[0])
+    best = working[:MAX_SAVE]
+    print(f"Working: {len(working)} / {len(candidates)} | Saved top {len(best)}")
 
-    if working:
-        working.sort(key=lambda x: x[0])
+    if best:
         with open("configs.txt", "w", encoding="utf-8") as f:
-            f.write("\n".join(uri for _, uri in working) + "\n")
-        print(f"Fastest: {working[0][0]} ms | Slowest: {working[-1][0]} ms")
+            f.write("\n".join(uri for _, uri in best) + "\n")
+        print(f"Fastest: {best[0][0]} ms | Slowest saved: {best[-1][0]} ms")
     else:
         print("No working configs found; keeping previous configs.txt")
 
