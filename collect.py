@@ -33,8 +33,8 @@ CHANNELS = [
 
 XRAY_BIN = "./xray"
 TEST_URL = "http://www.gstatic.com/generate_204"
-MAX_TEST = 100
-MAX_WORKERS = 12
+MAX_TEST = 650
+MAX_WORKERS = 20
 
 PATTERN = re.compile(
     r'(?:vless|vmess|trojan|ss)://[^\s<>"\'`]+',
@@ -142,9 +142,14 @@ def parse_uri(uri):
                 return None, "vless_bad_url"
             qs = urllib.parse.parse_qs(u.query, keep_blank_values=True)
             q = lambda k, d="": qs.get(k, [d])[0]
-            user = {"id": urllib.parse.unquote(u.username), "encryption": q("encryption", "none") or "none"}
+            settings = {
+                "address": u.hostname,
+                "port": u.port,
+                "id": urllib.parse.unquote(u.username),
+                "encryption": q("encryption", "none") or "none",
+            }
             if q("flow"):
-                user["flow"] = q("flow")
+                settings["flow"] = q("flow")
             stream = build_stream(
                 q("type", "tcp"), q("security", "none"), q("sni"), q("fp"), q("alpn"),
                 q("pbk"), q("sid"), q("spx"), q("host"), q("path"),
@@ -152,7 +157,7 @@ def parse_uri(uri):
             )
             if not stream:
                 return None, f"vless_stream_{q('type')}_{q('security')}"
-            return {"protocol": "vless", "settings": {"vnext": [{"address": u.hostname, "port": u.port, "users": [user]}]}, "streamSettings": stream}, "ok"
+            return {"protocol": "vless", "settings": settings, "streamSettings": stream}, "ok"
 
         if low.startswith("trojan://"):
             u = urllib.parse.urlsplit(uri)
@@ -167,7 +172,15 @@ def parse_uri(uri):
             )
             if not stream:
                 return None, f"trojan_stream_{q('type')}"
-            return {"protocol": "trojan", "settings": {"servers": [{"address": u.hostname, "port": u.port, "password": urllib.parse.unquote(u.username)}]}, "streamSettings": stream}, "ok"
+            return {
+                "protocol": "trojan",
+                "settings": {
+                    "address": u.hostname,
+                    "port": u.port,
+                    "password": urllib.parse.unquote(u.username),
+                },
+                "streamSettings": stream,
+            }, "ok"
 
         if low.startswith("vmess://"):
             body = uri[8:].split("#", 1)[0]
@@ -184,7 +197,16 @@ def parse_uri(uri):
             )
             if not stream:
                 return None, f"vmess_stream_{d.get('net')}"
-            return {"protocol": "vmess", "settings": {"vnext": [{"address": host_addr, "port": port, "users": [{"id": uid, "alterId": int(d.get("aid") or 0), "security": d.get("scy") or "auto"}]}]}, "streamSettings": stream}, "ok"
+            return {
+                "protocol": "vmess",
+                "settings": {
+                    "address": host_addr,
+                    "port": port,
+                    "id": uid,
+                    "security": d.get("scy") or "auto",
+                },
+                "streamSettings": stream,
+            }, "ok"
 
         if low.startswith("ss://"):
             body = uri[5:].split("#", 1)[0]
@@ -209,7 +231,15 @@ def parse_uri(uri):
             hp = urllib.parse.urlsplit(f"//{hostport}")
             if not hp.hostname or not hp.port:
                 return None, "ss_bad_host"
-            return {"protocol": "shadowsocks", "settings": {"servers": [{"address": hp.hostname, "port": hp.port, "method": method, "password": password}]}}, "ok"
+            return {
+                "protocol": "shadowsocks",
+                "settings": {
+                    "address": hp.hostname,
+                    "port": hp.port,
+                    "method": method,
+                    "password": password,
+                },
+            }, "ok"
     except Exception as e:
         return None, f"parse_exc:{type(e).__name__}"
     return None, "unknown"
@@ -242,7 +272,7 @@ def test_config(uri):
             tmp_path = tf.name
         err_file = tempfile.TemporaryFile("w+", encoding="utf-8", errors="ignore")
         proc = subprocess.Popen([XRAY_BIN, "run", "-c", tmp_path], stdout=err_file, stderr=subprocess.STDOUT)
-        time.sleep(0.8)
+        time.sleep(0.5)
         if proc.poll() is not None:
             err_file.seek(0)
             lines = [ln.strip() for ln in err_file.read().splitlines() if ln.strip()]
@@ -257,9 +287,9 @@ def test_config(uri):
         code = res.stdout.strip()
         if code in ("200", "204"):
             return ("ok", str(int((time.monotonic() - t0) * 1000)), uri)
-        return ("curl_err", f"rc{res.returncode}_http{code}", (res.stderr or "").strip()[:120])
+        return ("curl_err", f"rc{res.returncode}_http{code}", (res.stderr or "").strip()[:100])
     except Exception as e:
-        return ("exc", type(e).__name__, str(e)[:120])
+        return ("exc", type(e).__name__, str(e)[:100])
     finally:
         if proc and proc.poll() is None:
             proc.terminate()
@@ -310,15 +340,19 @@ def main():
                 errs[f"{status}:{tag} | {detail}"] += 1
 
     print("Stats:", dict(stats))
-    print("--- TOP ERRORS ---")
-    for k, v in errs.most_common(6):
-        print(f"[{v}] {k}")
+    if errs:
+        print("--- TOP ERRORS ---")
+        for k, v in errs.most_common(5):
+            print(f"[{v}] {k}")
     print(f"Working: {len(working)} / {len(candidates)}")
 
     if working:
         working.sort(key=lambda x: x[0])
         with open("configs.txt", "w", encoding="utf-8") as f:
             f.write("\n".join(uri for _, uri in working) + "\n")
+        print(f"Fastest: {working[0][0]} ms | Slowest: {working[-1][0]} ms")
+    else:
+        print("No working configs found; keeping previous configs.txt")
 
 
 if __name__ == "__main__":
