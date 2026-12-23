@@ -1,0 +1,8 @@
+Updated: 2026-12-23 19:00 UTC
+Raw collected: 19397
+Unique Xray: 6588 | Unique SB: 43
+Working total (non-IR): 271
+Saved -> configs: 200 | reality: 80 | hy2_tuic: 6 | clean_cf: 0
+Protocols: {'REALITY': 265, 'TUIC': 2, 'HY2': 4}
+Top Countries: {'US': 40, 'GB': 30, 'DE': 23, 'FR': 20, 'NL': 18, 'BE': 14, 'IT': 14, 'CH': 6, 'SE': 6, 'ES': 5}
+Fastest: 78 ms | Slowest saved: 656 ms
