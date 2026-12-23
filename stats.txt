@@ -1,8 +1,8 @@
-Updated: 2026-12-23 20:57 UTC
-Raw collected: 19678
-Unique Xray: 6723 | Unique SB: 43
-Working total (non-IR): 134
-Saved -> configs: 134 | reality: 80 | hy2_tuic: 7 | clean_cf: 13
-Protocols: {'REALITY': 96, 'VLESS': 28, 'TUIC': 2, 'HY2': 5, 'VMESS': 1, 'TROJAN': 2}
-Top Countries: {'US': 37, 'DE': 16, 'NL': 13, 'FR': 12, 'SE': 7, 'GB': 6, 'PL': 5, 'CA': 4, 'BE': 4, 'FI': 4}
-Fastest: 79 ms | Slowest saved: 4618 ms
+Updated: 2026-12-23 21:33 UTC
+Raw collected: 19326
+Unique Xray: 6523 | Unique SB: 14
+Round 1 fast: 115 | Round 2 stable: 108
+Saved -> configs: 80 | reality: 60 | hy2_tuic: 2 | clean_cf: 8
+Protocols: {'REALITY': 82, 'VLESS': 23, 'HY2': 1, 'TUIC': 1, 'VMESS': 1}
+Top Countries: {'US': 25, 'FR': 11, 'DE': 11, 'NL': 7, 'SE': 4, 'PL': 3, 'GB': 3, 'IT': 3, 'CA': 2, 'CH': 2}
+Fastest: 101 ms | Slowest saved: 968 ms
