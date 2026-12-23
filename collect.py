@@ -33,8 +33,12 @@ CF_PORTS = {80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8080, 8443,
 XRAY_BIN, SB_BIN = "./xray", "./sing-box"
 TEST_URL, MIN_BYTES = "https://speed.cloudflare.com/__down?bytes=32000", 32000
 SB_TEST_URL = "https://www.gstatic.com/generate_204"
-MAX_XRAY_TEST, MAX_SB_TEST, MAX_CF_TEST, MAX_WORKERS = 700, 120, 80, 25
+MAX_SB_TEST, MAX_CF_TEST, MAX_WORKERS = 120, 90, 25
 MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 200, 80, 50, 60
+
+
+def is_ws_tls(info):
+    return info.get("security") == "tls" and info.get("net") in ("ws", "httpupgrade", "xhttp")
 
 
 def main():
@@ -46,8 +50,6 @@ def main():
     if has_sb:
         sv = subprocess.run([SB_BIN, "version"], capture_output=True, text=True)
         print("sing-box:", (sv.stdout or sv.stderr).splitlines()[0], flush=True)
-    else:
-        print("sing-box: not found", flush=True)
 
     raw_uris = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
@@ -72,9 +74,11 @@ def main():
             if info and info["key"] not in xray_map:
                 xray_map[info["key"]] = (uri, info)
 
-    xray_cands = sorted(xray_map.values(), key=lambda x: core.priority_rank(x[1]))[:MAX_XRAY_TEST]
+    ws_tls_list = [e for e in xray_map.values() if is_ws_tls(e[1])][:300]
+    other_list = sorted([e for e in xray_map.values() if not is_ws_tls(e[1])], key=lambda x: core.priority_rank(x[1]))[:400]
+    xray_cands = ws_tls_list + other_list
     sb_cands = list(sb_map.values())[:MAX_SB_TEST]
-    print(f"Layer 2 unique: Xray={len(xray_map)} (test {len(xray_cands)}) | SB={len(sb_map)} (test {len(sb_cands)})", flush=True)
+    print(f"Layer 2 unique: WS-TLS={len(ws_tls_list)} | Other={len(other_list)} | SB={len(sb_cands)}", flush=True)
 
     xray_ok = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
@@ -101,8 +105,16 @@ def main():
         x["final_uri"] = core.relabel_uri(x["uri"], f"{core.country_flag(x.get('country', ''))} {x.get('country') or 'XX'} | {x['proto']} | {x['ms']}ms")
 
     cf_ips = core.load_cf_clean_ips(CF_CLEAN_URLS, DEFAULT_CF_IPS)
+    cf_sources = []
+    for x in xray_ok:
+        if is_ws_tls(x) and x.get("port") in CF_PORTS:
+            ip = core.resolve_host(x.get("address", ""))
+            if ip and core.is_cf_ip(ip):
+                cf_sources.append(x)
+        if len(cf_sources) >= 30:
+            break
+
     cf_rewritten, cf_seen = [], set()
-    cf_sources = [x for x in xray_ok if x.get("security") == "tls" and x.get("net") in ("ws", "httpupgrade", "xhttp") and x.get("port") in CF_PORTS and core.is_cf_ip(x.get("address", ""))][:25]
     for idx, src in enumerate(cf_sources):
         for offset in range(min(3, len(cf_ips))):
             new_uri = core.rewrite_cf_uri(src["uri"], cf_ips[(idx + offset) % len(cf_ips)])
@@ -131,8 +143,12 @@ def main():
     core.write_if_nonempty("hy2_tuic.txt", top_hy2)
     core.write_if_nonempty("clean_cf.txt", top_cf)
 
-    auto_cfg = core.build_auto_xray_json(xray_ok)
+    auto_cfg = core.build_auto_xray_json(cf_ok + xray_ok)
     if auto_cfg:
+        for ob in auto_cfg.get("outbounds", []):
+            st = ob.get("streamSettings", {})
+            if st.get("security") == "reality" and "sockopt" in st:
+                del st["sockopt"]
         with open("auto_xray.json", "w", encoding="utf-8") as f:
             json.dump(auto_cfg, f, indent=2, ensure_ascii=False)
 
