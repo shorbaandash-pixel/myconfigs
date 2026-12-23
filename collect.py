@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import os
 import subprocess
+import time
 import v2_core as core
 
 CHANNELS = [
@@ -29,16 +30,27 @@ DEFAULT_CF_IPS = [
     "188.114.97.3", "104.17.148.22",
 ]
 CF_PORTS = {80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8080, 8443, 8880}
+EU_NEAR = {"DE", "NL", "FI", "SE", "FR", "GB", "PL", "CH", "AT", "TR", "RO", "CZ"}
 
 XRAY_BIN, SB_BIN = "./xray", "./sing-box"
-TEST_URL, MIN_BYTES = "https://speed.cloudflare.com/__down?bytes=32000", 32000
+TEST_URL, MIN_BYTES, MAX_MS = "https://speed.cloudflare.com/__down?bytes=180000", 180000, 2800
 SB_TEST_URL = "https://www.gstatic.com/generate_204"
 MAX_SB_TEST, MAX_CF_TEST, MAX_WORKERS = 120, 90, 25
-MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 200, 80, 50, 60
+MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 80, 60, 40, 40
 
 
 def is_ws_tls(info):
     return info.get("security") == "tls" and info.get("net") in ("ws", "httpupgrade", "xhttp")
+
+
+def has_insecure_flag(uri):
+    low = uri.lower()
+    return any(x in low for x in ("allowinsecure=1", "allowinsecure=true", "insecure=1", "insecure=true"))
+
+
+def score_item(x):
+    bonus = -150 if x.get("country") in EU_NEAR else 0
+    return x["ms"] + bonus
 
 
 def main():
@@ -65,6 +77,8 @@ def main():
     xray_map, sb_map = {}, {}
     for uri in raw_uris:
         uri = uri.strip()
+        if has_insecure_flag(uri):
+            continue
         if uri.lower().startswith(("hy2://", "hysteria2://", "tuic://")):
             info = core.parse_singbox(uri)
             if info and info["key"] not in sb_map:
@@ -80,27 +94,40 @@ def main():
     sb_cands = list(sb_map.values())[:MAX_SB_TEST]
     print(f"Layer 2 unique: WS-TLS={len(ws_tls_list)} | Other={len(other_list)} | SB={len(sb_cands)}", flush=True)
 
-    xray_ok = []
+    # Round 1: 180KB speed test
+    r1_ok = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, TEST_URL, MIN_BYTES), xray_cands):
-            if res:
-                xray_ok.append(res)
+            if res and res["ms"] <= MAX_MS:
+                r1_ok.append(res)
+    r1_ok.sort(key=lambda x: x["ms"])
+    r1_top = r1_ok[:140]
+    print(f"Round 1 fast (<{MAX_MS}ms): {len(r1_ok)} (re-testing top {len(r1_top)})", flush=True)
+
+    # Round 2: stability check
+    time.sleep(2)
+    r1_ms = {x["key"]: x["ms"] for x in r1_top}
+    xray_ok = []
+    if r1_top:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+            for res in ex.map(lambda e: core.test_xray_item((e["uri"], e), XRAY_BIN, TEST_URL, MIN_BYTES), r1_top):
+                if res and res["ms"] <= MAX_MS:
+                    res["ms"] = (r1_ms[res["key"]] + res["ms"]) // 2
+                    xray_ok.append(res)
 
     sb_ok = []
     if has_sb and sb_cands:
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
             for res in ex.map(lambda e: core.test_sb_item(e, SB_BIN, SB_TEST_URL), sb_cands):
-                if res:
+                if res and res["ms"] <= MAX_MS:
                     sb_ok.append(res)
 
-    xray_ok.sort(key=lambda x: x["ms"])
-    sb_ok.sort(key=lambda x: x["ms"])
-    print(f"Layer 3 working: Xray={len(xray_ok)} | SB={len(sb_ok)}", flush=True)
+    print(f"Round 2 stable: Xray={len(xray_ok)} | SB={len(sb_ok)}", flush=True)
 
     all_working = xray_ok + sb_ok
     core.lookup_countries(all_working)
     all_working = [x for x in all_working if x.get("country") != "IR"]
-    all_working.sort(key=lambda x: x["ms"])
+    all_working.sort(key=score_item)
     for x in all_working:
         x["final_uri"] = core.relabel_uri(x["uri"], f"{core.country_flag(x.get('country', ''))} {x.get('country') or 'XX'} | {x['proto']} | {x['ms']}ms")
 
@@ -127,7 +154,7 @@ def main():
     if cf_rewritten:
         with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
             for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, TEST_URL, MIN_BYTES), cf_rewritten[:MAX_CF_TEST]):
-                if res:
+                if res and res["ms"] <= MAX_MS:
                     cf_ok.append(res)
         cf_ok.sort(key=lambda x: x["ms"])
         for x in cf_ok:
@@ -157,7 +184,7 @@ def main():
         f"Updated: {now}",
         f"Raw collected: {len(raw_uris)}",
         f"Unique Xray: {len(xray_map)} | Unique SB: {len(sb_map)}",
-        f"Working total (non-IR): {len(all_working)}",
+        f"Round 1 fast: {len(r1_ok)} | Round 2 stable: {len(all_working)}",
         f"Saved -> configs: {len(top_all)} | reality: {len(top_reality)} | hy2_tuic: {len(top_hy2)} | clean_cf: {len(top_cf)}",
         f"Protocols: {dict(Counter(x['proto'] for x in all_working))}",
         f"Top Countries: {dict(Counter(x.get('country') or 'XX' for x in all_working[:MAX_SAVE_ALL]).most_common(10))}",
