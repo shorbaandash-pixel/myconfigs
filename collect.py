@@ -1,11 +1,28 @@
 import html, re, urllib.request
 
 CHANNELS = [
-    "prrofile_purple",
+    # کانال‌های قبلی (prrofile_purple حذف شد)
     "v2rayngvpn",
     "FreakConfig",
     "free_vpn02",
     "VPNBaz",
+    # کانال‌های جدید خودت
+    "FarazV2ray",
+    "Artemisvpn1",
+    "v2raybaaz",
+    "proxy_kafee",
+    "ex_proxies",
+    "v2rayvpno",
+    # کانال‌های پیشنهادی اضافه‌شده
+    "meli_proxyy",
+    "V2ray_Alpha",
+    "v2ray_free_conf",
+    "V2rayNGmat",
+    "PrivateVPNs",
+    "DirectVPN",
+    "v2ray_outlineir",
+    "FreeV2rays",
+    "v2line",
 ]
 
 PATTERN = re.compile(
@@ -21,9 +38,11 @@ for ch in CHANNELS:
         with urllib.request.urlopen(req, timeout=15) as resp:
             raw = resp.read().decode("utf-8", errors="ignore")
         text = html.unescape(re.sub(r'<[^>]+>', '\n', raw))
-        for m in PATTERN.findall(text):
+        matches = PATTERN.findall(text)
+        before = len(found)
+        for m in matches:
             found[m.strip()] = True
-        print(f"@{ch}: ok (total={len(found)})")
+        print(f"@{ch}: {len(matches)} found ({len(found) - before} new)")
     except Exception as e:
         print(f"@{ch}: error ({e})")
 
