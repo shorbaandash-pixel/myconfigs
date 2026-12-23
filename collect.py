@@ -12,7 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 
-CHANNELS =[CHANNELS = [
+CHANNELS = [
     "ConfigV2rayNG",
     "v2raybaaz",
     "V2ray_Alpha",
@@ -360,7 +360,6 @@ def main():
     if empty_chs:
         print("Empty channels (0 configs):", ", ".join(empty_chs))
 
-    # اولویت با VLESS، بعد Trojan، بعد VMess، آخر Shadowsocks
     candidates = sorted(found.keys(), key=protocol_rank)[:MAX_TEST]
     print(f"\nFound {len(found)} unique | Testing top {len(candidates)}...")
 
