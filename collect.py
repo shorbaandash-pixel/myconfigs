@@ -43,33 +43,29 @@ CHANNELS = [
 ]
 
 XRAY_BIN = "./xray"
-TEST_URL = "http://www.gstatic.com/generate_204"
+TEST_URL = "https://speed.cloudflare.com/__down?bytes=50000"
+MIN_BYTES = 50000
 MAX_TEST = 800
-MAX_SAVE = 300
+MAX_SAVE = 150
 MAX_WORKERS = 25
 
 PATTERN = re.compile(
-    r'(?:vless|vmess|trojan|ss)://[^\s<>"\'`]+',
+    r'(?:vless|vmess|trojan)://[^\s<>"\'`]+',
     re.IGNORECASE,
 )
-
-SS_CIPHERS = {
-    "aes-128-gcm", "aes-256-gcm", "chacha20-ietf-poly1305",
-    "xchacha20-ietf-poly1305", "2022-blake3-aes-128-gcm",
-    "2022-blake3-aes-256-gcm", "2022-blake3-chacha20-poly1305",
-    "none", "plain",
-}
 
 
 def protocol_rank(uri):
     low = uri.lower()
-    if low.startswith("vless://"):
+    if low.startswith("vless://") and "security=reality" in low:
         return 0
-    if low.startswith("trojan://"):
+    if low.startswith("vless://") and "security=tls" in low:
         return 1
-    if low.startswith("vmess://"):
+    if low.startswith("trojan://"):
         return 2
-    return 3
+    if low.startswith("vmess://"):
+        return 3
+    return 9
 
 
 def b64decode_str(s):
@@ -103,6 +99,10 @@ def build_stream(net, security, sni, fp, alpn, pbk, sid, spx, host, path, header
     if net == "splithttp":
         net = "xhttp"
     security = (security or "none").lower()
+
+    if security not in ("tls", "reality"):
+        return None  # فقط TLS و Reality
+
     stream = {"network": net}
 
     if security == "tls":
@@ -119,7 +119,7 @@ def build_stream(net, security, sni, fp, alpn, pbk, sid, spx, host, path, header
             if alpn_list:
                 ts["alpn"] = alpn_list
         stream["tlsSettings"] = ts
-    elif security == "reality":
+    else:
         if not pbk:
             return None
         stream["security"] = "reality"
@@ -130,8 +130,6 @@ def build_stream(net, security, sni, fp, alpn, pbk, sid, spx, host, path, header
             "spiderX": spx or "/",
             "fingerprint": fp or "chrome",
         }
-    else:
-        stream["security"] = "none"
 
     if net == "ws":
         ws = {"path": path or "/"}
@@ -176,7 +174,7 @@ def parse_uri(uri):
         if low.startswith("vless://"):
             u = urllib.parse.urlsplit(uri)
             if not u.hostname or not u.port or not u.username:
-                return None, "vless_bad_url"
+                return None, "vless_bad"
             qs = urllib.parse.parse_qs(u.query, keep_blank_values=True)
             q = lambda k, d="": qs.get(k, [d])[0]
             settings = {
@@ -193,13 +191,13 @@ def parse_uri(uri):
                 q("headerType"), q("serviceName"), q("mode"), u.hostname,
             )
             if not stream:
-                return None, f"vless_stream_{q('type')}_{q('security')}"
+                return None, "skip_stream_or_plain"
             return {"protocol": "vless", "settings": settings, "streamSettings": stream}, "ok"
 
         if low.startswith("trojan://"):
             u = urllib.parse.urlsplit(uri)
             if not u.hostname or not u.port or not u.username:
-                return None, "trojan_bad_url"
+                return None, "trojan_bad"
             qs = urllib.parse.parse_qs(u.query, keep_blank_values=True)
             q = lambda k, d="": qs.get(k, [d])[0]
             stream = build_stream(
@@ -208,7 +206,7 @@ def parse_uri(uri):
                 q("headerType"), q("serviceName"), q("mode"), u.hostname,
             )
             if not stream:
-                return None, f"trojan_stream_{q('type')}"
+                return None, "skip_stream_or_plain"
             return {
                 "protocol": "trojan",
                 "settings": {
@@ -226,14 +224,14 @@ def parse_uri(uri):
             port = int(d.get("port", 0))
             uid = str(d.get("id", "")).strip()
             if not host_addr or not port or not uid:
-                return None, "vmess_bad_json"
+                return None, "vmess_bad"
             stream = build_stream(
                 d.get("net", "tcp"), d.get("tls", ""), d.get("sni", ""), d.get("fp", ""),
                 d.get("alpn", ""), "", "", "", d.get("host", ""), d.get("path", ""),
                 d.get("type", ""), d.get("path", ""), "", host_addr,
             )
             if not stream:
-                return None, f"vmess_stream_{d.get('net')}"
+                return None, "skip_stream_or_plain"
             return {
                 "protocol": "vmess",
                 "settings": {
@@ -244,42 +242,9 @@ def parse_uri(uri):
                 },
                 "streamSettings": stream,
             }, "ok"
-
-        if low.startswith("ss://"):
-            body = uri[5:].split("#", 1)[0]
-            if "?" in body:
-                return None, "ss_plugin"
-            if "@" in body:
-                userinfo, hostport = body.rsplit("@", 1)
-                userinfo = urllib.parse.unquote(userinfo)
-                if ":" not in userinfo:
-                    userinfo = b64decode_str(userinfo)
-            else:
-                decoded = b64decode_str(body)
-                if "@" not in decoded:
-                    return None, "ss_bad_b64"
-                userinfo, hostport = decoded.rsplit("@", 1)
-            if ":" not in userinfo:
-                return None, "ss_no_colon"
-            method, password = userinfo.split(":", 1)
-            method = method.strip().lower()
-            if method not in SS_CIPHERS:
-                return None, f"ss_cipher_{method}"
-            hp = urllib.parse.urlsplit(f"//{hostport}")
-            if not hp.hostname or not hp.port:
-                return None, "ss_bad_host"
-            return {
-                "protocol": "shadowsocks",
-                "settings": {
-                    "address": hp.hostname,
-                    "port": hp.port,
-                    "method": method,
-                    "password": password,
-                },
-            }, "ok"
-    except Exception as e:
-        return None, f"parse_exc:{type(e).__name__}"
-    return None, "unknown"
+    except Exception:
+        return None, "parse_exc"
+    return None, "skip_proto"
 
 
 def test_config(uri):
@@ -311,18 +276,20 @@ def test_config(uri):
         t0 = time.monotonic()
         res = subprocess.run(
             [
-                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code} %{size_download}",
                 "--socks5-hostname", f"127.0.0.1:{port}",
-                "--connect-timeout", "3",
-                "--max-time", "5",
+                "--connect-timeout", "4",
+                "--max-time", "7",
                 TEST_URL,
             ],
-            capture_output=True, text=True, timeout=8,
+            capture_output=True, text=True, timeout=10,
         )
-        code = res.stdout.strip()
-        if code in ("200", "204"):
+        parts = res.stdout.strip().split()
+        code = parts[0] if parts else "000"
+        size = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 0
+        if code == "200" and size >= MIN_BYTES:
             return ("ok", str(int((time.monotonic() - t0) * 1000)), uri)
-        return ("curl_err", code or "000", "")
+        return ("fail", f"{code}_{size}", "")
     except Exception:
         return ("exc", "err", "")
     finally:
@@ -344,24 +311,16 @@ def main():
     print("Xray:", (ver.stdout or ver.stderr).splitlines()[0])
 
     found = {}
-    empty_chs = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         for ch, matches, err in ex.map(fetch_channel, CHANNELS):
             if err:
                 print(f"@{ch}: err ({err})")
-            elif not matches:
-                empty_chs.append(ch)
-            else:
-                before = len(found)
+            elif matches:
                 for m in matches:
                     found[m.strip()] = True
-                print(f"@{ch}: {len(matches)} ({len(found) - before} new)")
-
-    if empty_chs:
-        print("Empty channels (0 configs):", ", ".join(empty_chs))
 
     candidates = sorted(found.keys(), key=protocol_rank)[:MAX_TEST]
-    print(f"\nFound {len(found)} unique | Testing top {len(candidates)}...")
+    print(f"Found {len(found)} unique | Testing top {len(candidates)} (HTTPS + 50KB download)...")
 
     working = []
     stats = Counter()
