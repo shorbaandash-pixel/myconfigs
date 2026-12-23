@@ -14,7 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run collector
+      - name: Download Xray-core
+        run: |
+          curl -sL -o xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"
+          unzip -q -o xray.zip xray -d .
+          chmod +x ./xray
+          rm -f xray.zip
+
+      - name: Collect and test configs
         run: python3 collect.py
 
       - name: Save configs.txt
