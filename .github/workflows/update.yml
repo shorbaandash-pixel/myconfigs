@@ -11,6 +11,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -21,12 +22,25 @@ jobs:
           chmod +x ./xray
           rm -f xray.zip
 
-      - name: Collect and test configs
+      - name: Download sing-box
+        run: |
+          SB_URL=$(curl -sL https://api.github.com/repos/SagerNet/sing-box/releases/latest | jq -r '.assets[]?.browser_download_url | select(endswith("linux-amd64.tar.gz"))' | head -n 1)
+          if [ -n "$SB_URL" ]; then
+            curl -sL -o sb.tar.gz "$SB_URL"
+            tar -xzf sb.tar.gz
+            find . -maxdepth 2 -name sing-box -type f -exec mv {} ./sing-box \;
+            chmod +x ./sing-box
+            rm -rf sb.tar.gz sing-box-*
+          fi
+
+      - name: Run V2 Monster Engine
         run: python3 collect.py
 
-      - name: Save configs.txt
+      - name: Save outputs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add configs.txt
-          git diff --cached --quiet || (git commit -m "Update configs" && git push)
+          for f in configs.txt reality.txt clean_cf.txt hy2_tuic.txt auto_xray.json stats.txt; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet || (git commit -m "V2 auto update" && git push)
