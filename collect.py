@@ -33,10 +33,12 @@ CF_PORTS = {80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8080, 8443,
 EU_NEAR = {"DE", "NL", "FI", "SE", "FR", "GB", "PL", "CH", "AT", "TR", "RO", "CZ"}
 
 XRAY_BIN, SB_BIN = "./xray", "./sing-box"
-TEST_URL, MIN_BYTES, MAX_MS = "https://speed.cloudflare.com/__down?bytes=180000", 180000, 2800
+R1_URL, R1_BYTES, R1_MAX_MS = "https://speed.cloudflare.com/__down?bytes=200000", 200000, 3500
+R2_URL, R2_BYTES, R2_MAX_MS = "https://speed.cloudflare.com/__down?bytes=500000", 500000, 4500
+CF_URL, CF_BYTES, CF_MAX_MS = "https://speed.cloudflare.com/__down?bytes=250000", 250000, 3500
 SB_TEST_URL = "https://www.gstatic.com/generate_204"
 MAX_SB_TEST, MAX_CF_TEST, MAX_WORKERS = 120, 90, 25
-MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 80, 60, 40, 40
+MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 150, 100, 40, 50
 
 
 def is_ws_tls(info):
@@ -88,41 +90,39 @@ def main():
             if info and info["key"] not in xray_map:
                 xray_map[info["key"]] = (uri, info)
 
-    ws_tls_list = [e for e in xray_map.values() if is_ws_tls(e[1])][:300]
-    other_list = sorted([e for e in xray_map.values() if not is_ws_tls(e[1])], key=lambda x: core.priority_rank(x[1]))[:400]
+    ws_tls_list = [e for e in xray_map.values() if is_ws_tls(e[1])][:350]
+    other_list = sorted([e for e in xray_map.values() if not is_ws_tls(e[1])], key=lambda x: core.priority_rank(x[1]))[:450]
     xray_cands = ws_tls_list + other_list
     sb_cands = list(sb_map.values())[:MAX_SB_TEST]
     print(f"Layer 2 unique: WS-TLS={len(ws_tls_list)} | Other={len(other_list)} | SB={len(sb_cands)}", flush=True)
 
-    # Round 1: 180KB speed test
+    # Round 1: 200KB filter
     r1_ok = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, TEST_URL, MIN_BYTES), xray_cands):
-            if res and res["ms"] <= MAX_MS:
+        for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, R1_URL, R1_BYTES), xray_cands):
+            if res and res["ms"] <= R1_MAX_MS:
                 r1_ok.append(res)
     r1_ok.sort(key=lambda x: x["ms"])
-    r1_top = r1_ok[:140]
-    print(f"Round 1 fast (<{MAX_MS}ms): {len(r1_ok)} (re-testing top {len(r1_top)})", flush=True)
+    r1_top = r1_ok[:250]
+    print(f"Round 1 (200KB <{R1_MAX_MS}ms): {len(r1_ok)} (testing top {len(r1_top)} on 500KB)", flush=True)
 
-    # Round 2: stability check
+    # Round 2: 500KB real speed & stability test
     time.sleep(2)
-    r1_ms = {x["key"]: x["ms"] for x in r1_top}
     xray_ok = []
     if r1_top:
         with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-            for res in ex.map(lambda e: core.test_xray_item((e["uri"], e), XRAY_BIN, TEST_URL, MIN_BYTES), r1_top):
-                if res and res["ms"] <= MAX_MS:
-                    res["ms"] = (r1_ms[res["key"]] + res["ms"]) // 2
+            for res in ex.map(lambda e: core.test_xray_item((e["uri"], e), XRAY_BIN, R2_URL, R2_BYTES), r1_top):
+                if res and res["ms"] <= R2_MAX_MS:
                     xray_ok.append(res)
 
     sb_ok = []
     if has_sb and sb_cands:
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
             for res in ex.map(lambda e: core.test_sb_item(e, SB_BIN, SB_TEST_URL), sb_cands):
-                if res and res["ms"] <= MAX_MS:
+                if res and res["ms"] <= R1_MAX_MS:
                     sb_ok.append(res)
 
-    print(f"Round 2 stable: Xray={len(xray_ok)} | SB={len(sb_ok)}", flush=True)
+    print(f"Round 2 (500KB fast): Xray={len(xray_ok)} | SB={len(sb_ok)}", flush=True)
 
     all_working = xray_ok + sb_ok
     core.lookup_countries(all_working)
@@ -153,8 +153,8 @@ def main():
     cf_ok = []
     if cf_rewritten:
         with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-            for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, TEST_URL, MIN_BYTES), cf_rewritten[:MAX_CF_TEST]):
-                if res and res["ms"] <= MAX_MS:
+            for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, CF_URL, CF_BYTES), cf_rewritten[:MAX_CF_TEST]):
+                if res and res["ms"] <= CF_MAX_MS:
                     cf_ok.append(res)
         cf_ok.sort(key=lambda x: x["ms"])
         for x in cf_ok:
@@ -184,13 +184,13 @@ def main():
         f"Updated: {now}",
         f"Raw collected: {len(raw_uris)}",
         f"Unique Xray: {len(xray_map)} | Unique SB: {len(sb_map)}",
-        f"Round 1 fast: {len(r1_ok)} | Round 2 stable: {len(all_working)}",
+        f"Round 1 (200KB): {len(r1_ok)} | Round 2 (500KB): {len(all_working)}",
         f"Saved -> configs: {len(top_all)} | reality: {len(top_reality)} | hy2_tuic: {len(top_hy2)} | clean_cf: {len(top_cf)}",
         f"Protocols: {dict(Counter(x['proto'] for x in all_working))}",
         f"Top Countries: {dict(Counter(x.get('country') or 'XX' for x in all_working[:MAX_SAVE_ALL]).most_common(10))}",
     ]
     if all_working:
-        report.append(f"Fastest: {all_working[0]['ms']} ms | Slowest saved: {all_working[:MAX_SAVE_ALL][-1]['ms']} ms")
+        report.append(f"Fastest (500KB): {all_working[0]['ms']} ms | Slowest saved: {all_working[:MAX_SAVE_ALL][-1]['ms']} ms")
     with open("stats.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(report) + "\n")
     print("\n" + "\n".join(report), flush=True)
