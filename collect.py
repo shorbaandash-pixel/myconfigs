@@ -7,32 +7,27 @@ import subprocess
 import time
 import v2_core as core
 
-# برای بنچمارک ۷۷ کانال روی True بذار؛ بعد از حذف کانال‌های ضعیف بکنیش False
-BENCHMARK_ONLY = True
+BENCHMARK_ONLY = False
 
+# فقط ۱۷ کانال الماس با نرخ سلامت ۳۵٪ تا ۱۰۰٪
 CHANNELS = [
-    # کانال‌های فعال قبلی (۲۷)
-    "ConfigV2rayNG", "v2raybaaz", "V2ray_Alpha", "Outline_Vpn",
-    "v2rayngvpn", "meli_proxyy", "ex_proxies", "v2ray_configs_pool",
-    "FarazV2ray", "FreakConfig", "proxy_kafee", "configV2rayForFree",
-    "FreeV2rays", "Surfboardv2ray", "v2rayvpno", "v2ray_free_conf",
-    "ConfigsHUB", "free4allVPN", "vpn_ioss", "PrivateVPNs",
-    "DirectVPN", "v2ray_outlineir", "VPNBaz", "v2ray_reality_new",
-    "Network_442", "Artemisvpn1", "v2rayNG_Config",
-    # ۵۰ کانال برتر جدید از لیست‌های معتبر
-    "vmessorg", "VmessProtocol", "OutlineVpnOfficial", "iSegaro",
-    "shadowsockskeys", "Awlix_ir", "LoRd_uL4Mo", "V2rayNG3",
-    "V2ray_Collector", "DailyV2ry", "VlessConfig", "VPNCUSTOMIZE",
-    "v2rayng_vpn", "v2rayNG_VPNN", "Cov2ray", "v2rayng_channel_vpn",
-    "Custom_Config", "EliV2ray", "Hope_Net", "servermomo",
-    "V2Ray_FreedomIran", "v2rayng_farsi", "proxystore11", "ProxyForOpeta",
-    "ConfigsHUB2", "v2ray_cartel", "V2rayNG_Fast", "V2ray_Free_Official",
-    "SafeNet_Server", "V2RayRoot", "V2rayCollectorDonate", "V2rayNG_King",
-    "NIM_VPN_ir", "iP_CF", "free_vpn_for_all_of_us", "v2rayng_nv",
-    "V2rayng_Fastest", "v2rayng_daily", "V2pedia", "Alpha_V2ray_Fazayi",
-    "v2ray_god", "IraniV2ray", "Parsashonam", "v2ray_configs_ir",
-    "V2rayng_v2", "ServerNett", "v2ray_youtube", "V2ray_Official",
-    "v2rayng_config_amin", "v2rayng_fa2",
+    "ConfigsHUB",
+    "V2rayNG_Fast",
+    "Network_442",
+    "V2ray_Collector",
+    "VPNBaz",
+    "proxy_kafee",
+    "v2raybaaz",
+    "ConfigV2rayNG",
+    "vpn_ioss",
+    "FarazV2ray",
+    "Outline_Vpn",
+    "V2ray_Alpha",
+    "VmessProtocol",
+    "V2ray_Official",
+    "ex_proxies",
+    "v2ray_free_conf",
+    "v2ray_configs_pool",
 ]
 
 SUB_URLS = [
@@ -50,12 +45,12 @@ DEFAULT_CF_IPS = [
 CF_PORTS = {80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8080, 8443, 8880}
 
 XRAY_BIN, SB_BIN = "./xray", "./sing-box"
-PING_URL, PING_BYTES, PING_MAX_MS = "https://speed.cloudflare.com/__down?bytes=1000", 1000, 3500
 SB_TEST_URL = "https://www.gstatic.com/generate_204"
 CF_URL, CF_BYTES, CF_MAX_MS = "https://speed.cloudflare.com/__down?bytes=300000", 300000, 3200
 STAGES = [(300000, 3200), (200000, 2400), (400000, 3600)]
 
-MAX_WORKERS = 35
+MAX_WORKERS = 30
+MAX_TOTAL_CANDS = 1400
 MAX_R1_SURVIVORS = 400
 MAX_SB_TEST, MAX_CF_TEST = 120, 90
 MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 150, 100, 40, 50
@@ -70,98 +65,37 @@ def has_insecure_flag(uri):
     return any(x in low for x in ("allowinsecure=1", "allowinsecure=true", "insecure=1", "insecure=true"))
 
 
-def run_benchmark():
-    print(f"Benchmarking {len(CHANNELS)} Telegram channels...", flush=True)
-    ch_raw = {}
-    ch_keys = {}
-    xray_map = {}
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
-        futs = {ex.submit(core.fetch_tg, ch): ch for ch in CHANNELS}
-        for fut in concurrent.futures.as_completed(futs):
-            ch = futs[fut]
-            _, items, err = fut.result()
-            ch_raw[ch] = 0 if err else len(items)
-            keys = []
-            seen_ch = set()
-            for uri in reversed(items):
-                uri = uri.strip()
-                if has_insecure_flag(uri):
-                    continue
-                info = core.parse_xray(uri)
-                if info and info["key"] not in seen_ch:
-                    seen_ch.add(info["key"])
-                    keys.append(info["key"])
-                    if info["key"] not in xray_map:
-                        xray_map[info["key"]] = (uri, info)
-                if len(keys) >= 30:
-                    break
-            ch_keys[ch] = keys
-
-    cands = list(xray_map.values())
-    print(f"Testing {len(cands)} unique latest configs (fast 1KB Xray ping)...", flush=True)
-
-    working_ms = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, PING_URL, PING_BYTES), cands):
-            if res and res["ms"] <= PING_MAX_MS:
-                working_ms[res["key"]] = res["ms"]
-
-    rows = []
-    for ch in CHANNELS:
-        keys = ch_keys.get(ch, [])
-        n_test = len(keys)
-        ok_list = [working_ms[k] for k in keys if k in working_ms]
-        n_ok = len(ok_list)
-        pct = round((n_ok / n_test) * 100) if n_test else 0
-        avg = (sum(ok_list) // n_ok) if n_ok else 9999
-        rows.append((pct, n_ok, -avg, ch, n_test, ch_raw.get(ch, 0), avg))
-
-    rows.sort(reverse=True)
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    lines = [
-        f"CHANNEL BENCHMARK ({now}) | Total tested: {len(cands)} | Working: {len(working_ms)}",
-        "Rank | Channel | Pass% (Working/Tested) | AvgPing | Raw",
-        "-" * 60,
-    ]
-    for i, (pct, n_ok, _, ch, n_test, raw_cnt, avg) in enumerate(rows, 1):
-        avg_txt = f"{avg}ms" if n_ok else "-"
-        lines.append(f"{i:2d}. @{ch:<22} | {pct:3d}% ({n_ok:2d}/{n_test:2d}) | {avg_txt:<6} | raw:{raw_cnt}")
-
-    report = "\n".join(lines)
-    with open("stats.txt", "w", encoding="utf-8") as f:
-        f.write(report + "\n")
-    print("\n" + report, flush=True)
-
-
 def main():
     has_xray, has_sb = os.path.exists(XRAY_BIN), os.path.exists(SB_BIN)
     if not has_xray:
         raise RuntimeError("xray binary not found!")
     xv = subprocess.run([XRAY_BIN, "version"], capture_output=True, text=True)
     print("Xray:", (xv.stdout or xv.stderr).splitlines()[0], flush=True)
-
-    if BENCHMARK_ONLY:
-        run_benchmark()
-        return
-
     if has_sb:
         sv = subprocess.run([SB_BIN, "version"], capture_output=True, text=True)
         print("sing-box:", (sv.stdout or sv.stderr).splitlines()[0], flush=True)
 
-    raw_uris = []
+    tg_uris, sub_uris = [], []
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
-        futs = [ex.submit(core.fetch_tg, ch) for ch in CHANNELS] + [ex.submit(core.fetch_sub, u) for u in SUB_URLS]
-        for fut in concurrent.futures.as_completed(futs):
+        tg_futs = [ex.submit(core.fetch_tg, ch) for ch in CHANNELS]
+        sub_futs = [ex.submit(core.fetch_sub, u) for u in SUB_URLS]
+        for fut in concurrent.futures.as_completed(tg_futs):
             src, items, err = fut.result()
             if err:
                 print(f"{src}: err ({err[:60]})", flush=True)
             elif items:
-                raw_uris.extend(items)
-    print(f"Layer 1 collected: {len(raw_uris)} raw URIs", flush=True)
+                tg_uris.extend(reversed(items))
+        for fut in concurrent.futures.as_completed(sub_futs):
+            src, items, err = fut.result()
+            if err:
+                print(f"{src}: err ({err[:60]})", flush=True)
+            elif items:
+                sub_uris.extend(items)
 
-    xray_map, sb_map = {}, {}
-    for uri in raw_uris:
+    print(f"Layer 1: TG-Elite={len(tg_uris)} | Subs={len(sub_uris)}", flush=True)
+
+    xray_map, sb_map, tg_keys = {}, {}, set()
+    for is_tg, uri in [(True, u) for u in tg_uris] + [(False, u) for u in sub_uris]:
         uri = uri.strip()
         if has_insecure_flag(uri):
             continue
@@ -171,17 +105,24 @@ def main():
                 sb_map[info["key"]] = (uri, info)
         else:
             info = core.parse_xray(uri)
-            if info and info["key"] not in xray_map:
-                xray_map[info["key"]] = (uri, info)
+            if info:
+                if is_tg:
+                    tg_keys.add(info["key"])
+                if info["key"] not in xray_map:
+                    xray_map[info["key"]] = (uri, info)
 
-    ws_tls_list = [e for e in xray_map.values() if is_ws_tls(e[1])][:500]
-    other_list = sorted([e for e in xray_map.values() if not is_ws_tls(e[1])], key=lambda x: core.priority_rank(x[1]))[:900]
-    xray_cands = ws_tls_list + other_list
+    tg_cands = sorted([v for k, v in xray_map.items() if k in tg_keys], key=lambda x: core.priority_rank(x[1]))
+    sub_only = [v for k, v in xray_map.items() if k not in tg_keys]
+    sub_ws = [e for e in sub_only if is_ws_tls(e[1])]
+    sub_rest = sorted([e for e in sub_only if not is_ws_tls(e[1])], key=lambda x: core.priority_rank(x[1]))
+    sub_cands = (sub_ws[:300] + sub_rest)[:max(0, MAX_TOTAL_CANDS - len(tg_cands))]
+
+    xray_cands = (tg_cands + sub_cands)[:MAX_TOTAL_CANDS]
     sb_cands = list(sb_map.values())[:MAX_SB_TEST]
-    print(f"Layer 2 unique: WS-TLS={len(ws_tls_list)} | Other={len(other_list)} | SB={len(sb_cands)}", flush=True)
+    print(f"Layer 2 unique: TG={len(tg_cands)} | Sub={len(sub_cands)} | Total={len(xray_cands)} | SB={len(sb_cands)}", flush=True)
 
-    stage_logs = []
-    survivors = []
+    # ۳ موج تست: 300KB -> 200KB -> 400KB
+    stage_logs, survivors = [], []
     for idx, (req_bytes, max_ms) in enumerate(STAGES, 1):
         url = f"https://speed.cloudflare.com/__down?bytes={req_bytes}"
         to_test = xray_cands if idx == 1 else [(x["uri"], x) for x in survivors]
@@ -268,7 +209,7 @@ def main():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     report = [
         f"Updated: {now}",
-        f"Raw collected: {len(raw_uris)}",
+        f"Sources -> TG-Elite: {len(tg_uris)} | Subs: {len(sub_uris)}",
         f"Unique Xray: {len(xray_map)} | Unique SB: {len(sb_map)}",
         f"Stages: {' -> '.join(stage_logs)}",
         f"Final elite (non-IR): {len(all_working)}",
