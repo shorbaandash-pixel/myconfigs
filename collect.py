@@ -1,4 +1,4 @@
-from collections import Counter, defaultdict
+from collections import Counter
 import concurrent.futures
 from datetime import datetime, timezone
 import json
@@ -30,23 +30,20 @@ DEFAULT_CF_IPS = [
     "188.114.97.3", "104.17.148.22",
 ]
 CF_PORTS = {80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8080, 8443, 8880}
-EU_NEAR = {"DE", "NL", "FI", "SE", "FR", "GB", "PL", "CH", "AT", "TR", "RO", "CZ"}
 
 XRAY_BIN, SB_BIN = "./xray", "./sing-box"
 SB_TEST_URL = "https://www.gstatic.com/generate_204"
-CF_URL, CF_BYTES, CF_MAX_MS = "https://speed.cloudflare.com/__down?bytes=200000", 200000, 3000
+CF_URL, CF_BYTES, CF_MAX_MS = "https://speed.cloudflare.com/__down?bytes=300000", 300000, 3200
 
-# ۵ مرحله تست پیشنهادی خودت: 100KB -> 200KB -> 100KB -> 100KB -> 200KB
+# ۳ مرحله موجی روی همه کانفیگ‌ها: 300KB -> 200KB -> 400KB
 STAGES = [
-    (100000, 2500),
-    (200000, 3000),
-    (100000, 2200),
-    (100000, 2200),
-    (200000, 3000),
+    (300000, 3200),
+    (200000, 2400),
+    (400000, 3600),
 ]
 
 MAX_WORKERS = 30
-MAX_R1_SURVIVORS = 350
+MAX_R1_SURVIVORS = 400
 MAX_SB_TEST, MAX_CF_TEST = 120, 90
 MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 150, 100, 40, 50
 
@@ -58,11 +55,6 @@ def is_ws_tls(info):
 def has_insecure_flag(uri):
     low = uri.lower()
     return any(x in low for x in ("allowinsecure=1", "allowinsecure=true", "insecure=1", "insecure=true"))
-
-
-def score_item(x):
-    bonus = -150 if x.get("country") in EU_NEAR else 0
-    return x["ms"] + bonus
 
 
 def main():
@@ -106,8 +98,7 @@ def main():
     sb_cands = list(sb_map.values())[:MAX_SB_TEST]
     print(f"Layer 2 unique: WS-TLS={len(ws_tls_list)} | Other={len(other_list)} | SB={len(sb_cands)}", flush=True)
 
-    # اجرای ۵ مرحله تست پی‌درپی
-    latencies = defaultdict(list)
+    # موج ۱: همه ۱۴۰۰ تا روی 300KB -> موج ۲: بازمونده‌ها روی 200KB -> موج ۳: بازمونده‌ها روی 400KB
     stage_logs = []
     survivors = []
 
@@ -122,7 +113,6 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
             for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, url, req_bytes), to_test):
                 if res and res["ms"] <= max_ms:
-                    latencies[res["key"]].append(res["ms"])
                     passed.append(res)
 
         passed.sort(key=lambda x: x["ms"])
@@ -130,15 +120,11 @@ def main():
             passed = passed[:MAX_R1_SURVIVORS]
         survivors = passed
         stage_logs.append(f"R{idx}({req_bytes//1000}KB)={len(survivors)}")
-        print(f"Stage {idx}/5 ({req_bytes//1000}KB <= {max_ms}ms): {len(survivors)} passed", flush=True)
+        print(f"Stage {idx}/3 ({req_bytes//1000}KB <= {max_ms}ms): {len(survivors)} passed", flush=True)
         if idx < len(STAGES) and survivors:
-            time.sleep(2)
+            time.sleep(3)
 
-    xray_ok = []
-    for x in survivors:
-        ms_list = latencies.get(x["key"], [x["ms"]])
-        x["ms"] = sum(ms_list) // len(ms_list)
-        xray_ok.append(x)
+    xray_ok = survivors
 
     sb_ok = []
     if has_sb and sb_cands:
@@ -150,7 +136,7 @@ def main():
     all_working = xray_ok + sb_ok
     core.lookup_countries(all_working)
     all_working = [x for x in all_working if x.get("country") != "IR"]
-    all_working.sort(key=score_item)
+    all_working.sort(key=lambda x: x["ms"])
     for x in all_working:
         x["final_uri"] = core.relabel_uri(x["uri"], f"{core.country_flag(x.get('country', ''))} {x.get('country') or 'XX'} | {x['proto']} | {x['ms']}ms")
 
@@ -208,13 +194,13 @@ def main():
         f"Raw collected: {len(raw_uris)}",
         f"Unique Xray: {len(xray_map)} | Unique SB: {len(sb_map)}",
         f"Stages: {' -> '.join(stage_logs)}",
-        f"Final stable (non-IR): {len(all_working)}",
+        f"Final elite (non-IR): {len(all_working)}",
         f"Saved -> configs: {len(top_all)} | reality: {len(top_reality)} | hy2_tuic: {len(top_hy2)} | clean_cf: {len(top_cf)}",
         f"Protocols: {dict(Counter(x['proto'] for x in all_working))}",
         f"Top Countries: {dict(Counter(x.get('country') or 'XX' for x in all_working[:MAX_SAVE_ALL]).most_common(10))}",
     ]
     if all_working:
-        report.append(f"Fastest avg: {all_working[0]['ms']} ms | Slowest saved: {all_working[:MAX_SAVE_ALL][-1]['ms']} ms")
+        report.append(f"Fastest (400KB): {all_working[0]['ms']} ms | Slowest saved: {all_working[:MAX_SAVE_ALL][-1]['ms']} ms")
     with open("stats.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(report) + "\n")
     print("\n" + "\n".join(report), flush=True)
