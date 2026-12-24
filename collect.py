@@ -1,4 +1,4 @@
-from collections import Counter
+from collections import Counter, defaultdict
 import concurrent.futures
 from datetime import datetime, timezone
 import json
@@ -33,11 +33,21 @@ CF_PORTS = {80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8080, 8443,
 EU_NEAR = {"DE", "NL", "FI", "SE", "FR", "GB", "PL", "CH", "AT", "TR", "RO", "CZ"}
 
 XRAY_BIN, SB_BIN = "./xray", "./sing-box"
-R1_URL, R1_BYTES, R1_MAX_MS = "https://speed.cloudflare.com/__down?bytes=200000", 200000, 3500
-R2_URL, R2_BYTES, R2_MAX_MS = "https://speed.cloudflare.com/__down?bytes=500000", 500000, 4500
-CF_URL, CF_BYTES, CF_MAX_MS = "https://speed.cloudflare.com/__down?bytes=250000", 250000, 3500
 SB_TEST_URL = "https://www.gstatic.com/generate_204"
-MAX_SB_TEST, MAX_CF_TEST, MAX_WORKERS = 120, 90, 25
+CF_URL, CF_BYTES, CF_MAX_MS = "https://speed.cloudflare.com/__down?bytes=200000", 200000, 3000
+
+# ۵ مرحله تست پیشنهادی خودت: 100KB -> 200KB -> 100KB -> 100KB -> 200KB
+STAGES = [
+    (100000, 2500),
+    (200000, 3000),
+    (100000, 2200),
+    (100000, 2200),
+    (200000, 3000),
+]
+
+MAX_WORKERS = 30
+MAX_R1_SURVIVORS = 350
+MAX_SB_TEST, MAX_CF_TEST = 120, 90
 MAX_SAVE_ALL, MAX_SAVE_REALITY, MAX_SAVE_HY2, MAX_SAVE_CF = 150, 100, 40, 50
 
 
@@ -90,39 +100,52 @@ def main():
             if info and info["key"] not in xray_map:
                 xray_map[info["key"]] = (uri, info)
 
-    ws_tls_list = [e for e in xray_map.values() if is_ws_tls(e[1])][:350]
-    other_list = sorted([e for e in xray_map.values() if not is_ws_tls(e[1])], key=lambda x: core.priority_rank(x[1]))[:450]
+    ws_tls_list = [e for e in xray_map.values() if is_ws_tls(e[1])][:500]
+    other_list = sorted([e for e in xray_map.values() if not is_ws_tls(e[1])], key=lambda x: core.priority_rank(x[1]))[:900]
     xray_cands = ws_tls_list + other_list
     sb_cands = list(sb_map.values())[:MAX_SB_TEST]
     print(f"Layer 2 unique: WS-TLS={len(ws_tls_list)} | Other={len(other_list)} | SB={len(sb_cands)}", flush=True)
 
-    # Round 1: 200KB filter
-    r1_ok = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, R1_URL, R1_BYTES), xray_cands):
-            if res and res["ms"] <= R1_MAX_MS:
-                r1_ok.append(res)
-    r1_ok.sort(key=lambda x: x["ms"])
-    r1_top = r1_ok[:250]
-    print(f"Round 1 (200KB <{R1_MAX_MS}ms): {len(r1_ok)} (testing top {len(r1_top)} on 500KB)", flush=True)
+    # اجرای ۵ مرحله تست پی‌درپی
+    latencies = defaultdict(list)
+    stage_logs = []
+    survivors = []
 
-    # Round 2: 500KB real speed & stability test
-    time.sleep(2)
-    xray_ok = []
-    if r1_top:
+    for idx, (req_bytes, max_ms) in enumerate(STAGES, 1):
+        url = f"https://speed.cloudflare.com/__down?bytes={req_bytes}"
+        to_test = xray_cands if idx == 1 else [(x["uri"], x) for x in survivors]
+        if not to_test:
+            stage_logs.append(f"R{idx}({req_bytes//1000}KB)=0")
+            break
+
+        passed = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-            for res in ex.map(lambda e: core.test_xray_item((e["uri"], e), XRAY_BIN, R2_URL, R2_BYTES), r1_top):
-                if res and res["ms"] <= R2_MAX_MS:
-                    xray_ok.append(res)
+            for res in ex.map(lambda e: core.test_xray_item(e, XRAY_BIN, url, req_bytes), to_test):
+                if res and res["ms"] <= max_ms:
+                    latencies[res["key"]].append(res["ms"])
+                    passed.append(res)
+
+        passed.sort(key=lambda x: x["ms"])
+        if idx == 1:
+            passed = passed[:MAX_R1_SURVIVORS]
+        survivors = passed
+        stage_logs.append(f"R{idx}({req_bytes//1000}KB)={len(survivors)}")
+        print(f"Stage {idx}/5 ({req_bytes//1000}KB <= {max_ms}ms): {len(survivors)} passed", flush=True)
+        if idx < len(STAGES) and survivors:
+            time.sleep(2)
+
+    xray_ok = []
+    for x in survivors:
+        ms_list = latencies.get(x["key"], [x["ms"]])
+        x["ms"] = sum(ms_list) // len(ms_list)
+        xray_ok.append(x)
 
     sb_ok = []
     if has_sb and sb_cands:
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
             for res in ex.map(lambda e: core.test_sb_item(e, SB_BIN, SB_TEST_URL), sb_cands):
-                if res and res["ms"] <= R1_MAX_MS:
+                if res and res["ms"] <= 2500:
                     sb_ok.append(res)
-
-    print(f"Round 2 (500KB fast): Xray={len(xray_ok)} | SB={len(sb_ok)}", flush=True)
 
     all_working = xray_ok + sb_ok
     core.lookup_countries(all_working)
@@ -184,13 +207,14 @@ def main():
         f"Updated: {now}",
         f"Raw collected: {len(raw_uris)}",
         f"Unique Xray: {len(xray_map)} | Unique SB: {len(sb_map)}",
-        f"Round 1 (200KB): {len(r1_ok)} | Round 2 (500KB): {len(all_working)}",
+        f"Stages: {' -> '.join(stage_logs)}",
+        f"Final stable (non-IR): {len(all_working)}",
         f"Saved -> configs: {len(top_all)} | reality: {len(top_reality)} | hy2_tuic: {len(top_hy2)} | clean_cf: {len(top_cf)}",
         f"Protocols: {dict(Counter(x['proto'] for x in all_working))}",
         f"Top Countries: {dict(Counter(x.get('country') or 'XX' for x in all_working[:MAX_SAVE_ALL]).most_common(10))}",
     ]
     if all_working:
-        report.append(f"Fastest (500KB): {all_working[0]['ms']} ms | Slowest saved: {all_working[:MAX_SAVE_ALL][-1]['ms']} ms")
+        report.append(f"Fastest avg: {all_working[0]['ms']} ms | Slowest saved: {all_working[:MAX_SAVE_ALL][-1]['ms']} ms")
     with open("stats.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(report) + "\n")
     print("\n" + "\n".join(report), flush=True)
