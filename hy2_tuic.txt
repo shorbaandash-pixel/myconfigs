@@ -1,5 +1,6 @@
-tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@198.247.70.193:33556?sni=quick2.634570.xyz&congestion_control=cubic&udp_relay_mode=native&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8 US | TUIC | 445ms
-hysteria2://04920673-035c-410d-94e4-5b1469d3fb6f@91.211.27.231:42848?security=tls&path=%2f#%F0%9F%87%B5%F0%9F%87%B1 PL | HY2 | 539ms
-hysteria2://21a94b87-449a-4542-8537-af5f97599d5b@hy1.kipfel.dev:33000#%F0%9F%87%A7%F0%9F%87%B7 BR | HY2 | 568ms
-tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@198.247.124.153:33556?sni=quick2.634570.xyz&congestion_control=cubic&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8 US | TUIC | 580ms
-hysteria2://b652305a-0c63-4527-8cb3-0ea582076124@103.97.91.17:2443?sni=la.freeguard.org#%F0%9F%87%B3%F0%9F%87%AC NG | HY2 | 987ms
+tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@198.247.124.153:33556?sni=quick2.634570.xyz&congestion_control=cubic&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8 US | TUIC | 386ms
+tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@198.247.70.193:33556?sni=quick2.634570.xyz&congestion_control=cubic&udp_relay_mode=native&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8 US | TUIC | 424ms
+hysteria2://04920673-035c-410d-94e4-5b1469d3fb6f@91.211.27.231:42848?security=tls&path=%2f#%F0%9F%87%B5%F0%9F%87%B1 PL | HY2 | 525ms
+hysteria2://04920673-035c-410d-94e4-5b1469d3fb6f@91.211.27.231:42848?security=tls&insecure=0&sni=171.22.183.158#%F0%9F%87%B5%F0%9F%87%B1 PL | HY2 | 526ms
+hysteria2://21a94b87-449a-4542-8537-af5f97599d5b@hy1.kipfel.dev:33000#%F0%9F%87%A7%F0%9F%87%B7 BR | HY2 | 630ms
+hysteria2://b652305a-0c63-4527-8cb3-0ea582076124@103.97.91.17:2443?sni=la.freeguard.org#%F0%9F%87%B3%F0%9F%87%AC NG | HY2 | 1030ms
