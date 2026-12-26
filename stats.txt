@@ -1,9 +1,9 @@
-Updated: 2026-12-26 06:53 UTC
-Sources -> TG-Elite: 897 | Subs: 18198
-Unique Xray: 6428 | Unique SB: 18
-Stages: R1(300KB)=400 -> R2(200KB)=383 -> R3(400KB)=371
-Final elite (non-IR): 377
-Saved -> configs: 150 | reality: 100 | hy2_tuic: 6 | clean_cf: 12
-Protocols: {'REALITY': 266, 'VMESS': 50, 'VLESS': 51, 'TUIC': 2, 'HY2': 4, 'TROJAN': 4}
-Top Countries: {'US': 55, 'NL': 19, 'DE': 16, 'FR': 13, 'GB': 12, 'CA': 9, 'IE': 6, 'BE': 3, 'PL': 2, 'BR': 2}
-Fastest (400KB): 88 ms | Slowest saved: 796 ms
+Updated: 2026-12-26 13:54 UTC
+Sources -> TG-Elite: 906 | Subs: 13249
+Unique Xray: 4360 | Unique SB: 20
+Stages: R1(300KB)=392 -> R2(200KB)=360 -> R3(400KB)=350
+Final elite (non-IR): 358
+Saved -> configs: 150 | reality: 100 | hy2_tuic: 8 | clean_cf: 0
+Protocols: {'REALITY': 263, 'HY2': 6, 'VMESS': 51, 'VLESS': 32, 'TROJAN': 4, 'TUIC': 2}
+Top Countries: {'US': 64, 'GB': 22, 'NL': 17, 'DE': 13, 'FR': 12, 'CA': 8, 'PL': 2, 'BR': 2, 'IE': 2, 'BE': 2}
+Fastest (400KB): 81 ms | Slowest saved: 961 ms
