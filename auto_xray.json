@@ -23,7 +23,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "173.232.182.16",
+        "address": "173.232.182.61",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -67,7 +67,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "142.214.215.218",
+        "address": "173.232.182.61",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -89,9 +89,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "173.232.182.61",
-        "port": 52014,
-        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+        "address": "98.142.251.115",
+        "port": 443,
+        "id": "2beff321-b4f8-43f9-ad90-a78833749406",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -99,9 +99,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5",
+          "serverName": "www.ubuntu.com",
+          "publicKey": "ZvC8yC7lAmp7WPwUhcy6LLauM8O-gMmUpBh6kJQO8QA",
+          "shortId": "f7f234377cf6af72",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -111,7 +111,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "173.232.182.61",
+        "address": "176.126.192.16",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -133,7 +133,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "67.220.73.147",
+        "address": "176.126.192.7",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -155,9 +155,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "207.244.243.12",
-        "port": 443,
-        "id": "a33f9fb8-51bb-46d0-8d3a-6b54fdc15943",
+        "address": "142.214.215.218",
+        "port": 52014,
+        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -165,9 +165,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "www.cloudflare.com",
-          "publicKey": "7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg",
-          "shortId": "d5f348390b201e86",
+          "serverName": "cloudflare.com",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -177,7 +177,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "176.116.33.16",
+        "address": "216.106.178.238",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -199,7 +199,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "207.210.125.43",
+        "address": "68.67.199.34",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -213,7 +213,7 @@
           "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
           "shortId": "d4b7e8c1a9f2b3e5",
           "spiderX": "/",
-          "fingerprint": "chrome"
+          "fingerprint": "random"
         }
       },
       "tag": "p_8"
@@ -221,7 +221,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "169.197.141.87",
+        "address": "107.158.254.10",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -243,28 +243,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "140.174.186.5",
-        "port": 443,
-        "id": "80183e62-bbbf-44bc-bf61-b668f0e4bbb4",
-        "encryption": "none"
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "www.cloudflare.com",
-          "publicKey": "q02Pca5OGdTkcpCAKds1EjHX49pnnDABufY5vbdRJ2U",
-          "shortId": "f26d7bf37d722479",
-          "spiderX": "/",
-          "fingerprint": "chrome"
-        }
-      },
-      "tag": "p_10"
-    },
-    {
-      "protocol": "vless",
-      "settings": {
-        "address": "157.254.251.7",
+        "address": "185.215.132.7",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -281,7 +260,54 @@
           "fingerprint": "chrome"
         }
       },
+      "tag": "p_10"
+    },
+    {
+      "protocol": "vless",
+      "settings": {
+        "address": "148.135.86.162",
+        "port": 10000,
+        "id": "327b1113-049e-4256-8d72-8815643dbb65",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "addons.mozilla.org",
+          "publicKey": "DCbnS4mIPc1W2-wI0MGHhykwzf2nVuZvBadErSE6MxU",
+          "shortId": "a1b2c3d4",
+          "spiderX": "/",
+          "fingerprint": "chrome"
+        }
+      },
       "tag": "p_11"
+    },
+    {
+      "protocol": "vless",
+      "settings": {
+        "address": "barbered-mattocks.video-streams.org",
+        "port": 443,
+        "id": "d2285863-72f2-4ba5-8046-21f5066877ab",
+        "encryption": "none"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "barbered-mattocks.video-streams.org",
+          "fingerprint": "chrome"
+        },
+        "wsSettings": {
+          "path": "/ws",
+          "host": "barbered-mattocks.video-streams.org"
+        },
+        "sockopt": {
+          "dialerProxy": "fragment"
+        }
+      },
+      "tag": "p_12"
     },
     {
       "protocol": "vless",
@@ -306,7 +332,32 @@
           "dialerProxy": "fragment"
         }
       },
-      "tag": "p_12"
+      "tag": "p_13"
+    },
+    {
+      "protocol": "vless",
+      "settings": {
+        "address": "151.101.65.242",
+        "port": 443,
+        "id": "d2285863-72f2-4ba5-8046-21f5066877ab",
+        "encryption": "none"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "barbered-mattocks.video-streams.org",
+          "fingerprint": "chrome"
+        },
+        "wsSettings": {
+          "path": "/ws",
+          "host": "barbered-mattocks.video-streams.org"
+        },
+        "sockopt": {
+          "dialerProxy": "fragment"
+        }
+      },
+      "tag": "p_14"
     },
     {
       "protocol": "vless",
@@ -328,60 +379,6 @@
         },
         "wsSettings": {
           "path": "/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"
-        },
-        "sockopt": {
-          "dialerProxy": "fragment"
-        }
-      },
-      "tag": "p_13"
-    },
-    {
-      "protocol": "vless",
-      "settings": {
-        "address": "aws21-d83b.ir-learn.com",
-        "port": 443,
-        "id": "f08dd7d5-13d4-4bfa-9796-248feb4d1796",
-        "encryption": "none"
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "aws21-d83b.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
-        },
-        "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"
-        },
-        "sockopt": {
-          "dialerProxy": "fragment"
-        }
-      },
-      "tag": "p_14"
-    },
-    {
-      "protocol": "vless",
-      "settings": {
-        "address": "3.96.230.43",
-        "port": 443,
-        "id": "01a020fd-22a3-4684-9022-3df41b6b17ef",
-        "encryption": "none"
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "aws93-89e0.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
-        },
-        "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -419,23 +416,23 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "63.33.112.153",
+        "address": "aws21-d83b.ir-learn.com",
         "port": 443,
-        "id": "3ef6bee2-dfba-4f2f-8248-885178ac17e4",
+        "id": "f08dd7d5-13d4-4bfa-9796-248feb4d1796",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws95-03d6.ir-learn.com",
+          "serverName": "aws21-d83b.ir-learn.com",
           "fingerprint": "chrome",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=5kap2udvc1mknx3k3idr8b2qftfu9tt4yf34tfjwj1ywglwzftk3r3yotu1sstbv"
+          "path": "/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -446,23 +443,23 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "aws23-5f99.ir-learn.com",
+        "address": "3.96.230.43",
         "port": 443,
-        "id": "8ebb90ec-bc3e-4a67-b230-040cb9fd2229",
+        "id": "01a020fd-22a3-4684-9022-3df41b6b17ef",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws23-5f99.ir-learn.com",
+          "serverName": "aws93-89e0.ir-learn.com",
           "fingerprint": "chrome",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu"
+          "path": "/Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc"
         },
         "sockopt": {
           "dialerProxy": "fragment"
