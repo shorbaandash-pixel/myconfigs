@@ -1,2 +1,1 @@
-vless://adfbb4be-575a-4bd9-b245-d5861c722052@104.18.32.7:443?path=%2Fasonet&security=tls&encryption=none&insecure=0&host=ai.filibo.info&fp=chrome&type=ws&allowInsecure=0&sni=ai.filibo.info#%E2%9A%A1 CF-CLEAN | VLESS | 1114ms
-vless://adfbb4be-575a-4bd9-b245-d5861c722052@162.159.135.42:443?path=%2Fasonet&security=tls&encryption=none&insecure=0&host=ai.filibo.info&fp=chrome&type=ws&allowInsecure=0&sni=ai.filibo.info#%E2%9A%A1 CF-CLEAN | VLESS | 1128ms
+vless://41e54103-6c7e-44b3-86f1-5b052e09c312@162.159.135.42:443?encryption=none&security=tls&sni=baipiao-ddz.pages.dev&fp=chrome&alpn=http%2F1.1&type=ws&host=baipiao-ddz.pages.dev&path=%2F%3Fed%3D2048#%E2%9A%A1 CF-CLEAN | VLESS | 1018ms
