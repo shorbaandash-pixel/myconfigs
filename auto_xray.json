@@ -23,9 +23,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "148.135.86.162",
-        "port": 10000,
-        "id": "327b1113-049e-4256-8d72-8815643dbb65",
+        "address": "185.95.231.156",
+        "port": 443,
+        "id": "1f8cf47a-b66a-4916-979f-26edfcf44eea",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -33,9 +33,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "addons.mozilla.org",
-          "publicKey": "DCbnS4mIPc1W2-wI0MGHhykwzf2nVuZvBadErSE6MxU",
-          "shortId": "a1b2c3d4",
+          "serverName": "www.apple.com",
+          "publicKey": "8eXftARun6KH38UZhuqIfPR1VF2DLS9RMBZEnF5k6To",
+          "shortId": "a3a578ab",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -45,7 +45,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "45.43.206.160",
+        "address": "193.151.163.16",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -67,7 +67,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.52",
+        "address": "38.86.135.90",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -81,7 +81,7 @@
           "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
           "shortId": "d4b7e8c1a9f2b3e5",
           "spiderX": "/",
-          "fingerprint": "random"
+          "fingerprint": "chrome"
         }
       },
       "tag": "p_2"
@@ -89,7 +89,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.34",
+        "address": "142.214.215.218",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -111,7 +111,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.79",
+        "address": "173.232.182.16",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -133,7 +133,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "173.232.182.16",
+        "address": "76.9.109.43",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -177,7 +177,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.43",
+        "address": "76.9.109.52",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -199,7 +199,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.16",
+        "address": "68.67.199.61",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -221,7 +221,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "185.215.133.16",
+        "address": "76.9.109.52",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -243,29 +243,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "195.211.98.43",
-        "port": 443,
-        "id": "1b4b11d5-4c2d-4533-9a55-636757cdee94",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision"
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "www.cloudflare.com",
-          "publicKey": "xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA",
-          "shortId": "9c56fddf237e8eaf",
-          "spiderX": "/",
-          "fingerprint": "firefox"
-        }
-      },
-      "tag": "p_10"
-    },
-    {
-      "protocol": "vless",
-      "settings": {
-        "address": "142.214.215.218",
+        "address": "209.133.221.242",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -282,29 +260,50 @@
           "fingerprint": "chrome"
         }
       },
+      "tag": "p_10"
+    },
+    {
+      "protocol": "vless",
+      "settings": {
+        "address": "82.148.230.249",
+        "port": 443,
+        "id": "308e77f3-497c-44e9-bdd7-fef91bde53ac",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.apple.com",
+          "publicKey": "zn1jAkO7M5Uxt0efmijQMBlhYEdiWbI-q-r98hn39U8",
+          "shortId": "ae003b493b7cb759",
+          "spiderX": "/",
+          "fingerprint": "chrome"
+        }
+      },
       "tag": "p_11"
     },
     {
       "protocol": "vless",
       "settings": {
-        "address": "162.159.135.42",
+        "address": "3.96.230.43",
         "port": 443,
-        "id": "1bcc3093-5dc5-45a1-becc-4bf133cb1267",
+        "id": "01a020fd-22a3-4684-9022-3df41b6b17ef",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "lunex.zonexbest.xyz",
+          "serverName": "aws93-89e0.ir-learn.com",
           "fingerprint": "chrome",
           "alpn": [
-            "h3"
+            "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/Lunex",
-          "host": "lunex.zonexbest.xyz"
+          "path": "/Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -315,24 +314,23 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "104.18.32.7",
+        "address": "aws21-d83b.ir-learn.com",
         "port": 443,
-        "id": "1bcc3093-5dc5-45a1-becc-4bf133cb1267",
+        "id": "f08dd7d5-13d4-4bfa-9796-248feb4d1796",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "lunex.zonexbest.xyz",
+          "serverName": "aws21-d83b.ir-learn.com",
           "fingerprint": "chrome",
           "alpn": [
-            "h3"
+            "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/Lunex",
-          "host": "lunex.zonexbest.xyz"
+          "path": "/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -370,23 +368,23 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "aws21-d83b.ir-learn.com",
+        "address": "15.224.250.59",
         "port": 443,
-        "id": "f08dd7d5-13d4-4bfa-9796-248feb4d1796",
+        "id": "7122b26b-d44f-4013-84c7-be94e324dea7",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws21-d83b.ir-learn.com",
+          "serverName": "aws96-2b5b.ir-learn.com",
           "fingerprint": "chrome",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"
+          "path": "/Cpanel/Api/Logs/key=t3btdn8ivej77va5rf87uvm7zrp8vs5k42tdprssm14wd0qv7uvfanc21pkcc17m"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -397,23 +395,21 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "100.62.176.71",
-        "port": 443,
-        "id": "61d7b154-0477-475c-9a3c-bb5947ffad55",
+        "address": "143.246.202.102",
+        "port": 8010,
+        "id": "43875cea-4940-4e9c-8362-b3858171968f",
         "encryption": "none"
       },
       "streamSettings": {
-        "network": "ws",
+        "network": "xhttp",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws26-31bb.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
+          "serverName": "ch2.skskks.top",
+          "fingerprint": "firefox"
         },
-        "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"
+        "xhttpSettings": {
+          "path": "/xh",
+          "host": "ch2.skskks.top"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -424,21 +420,24 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "31.76.30.253",
-        "port": 8010,
-        "id": "43875cea-4940-4e9c-8362-b3858171968f",
-        "encryption": "none"
+        "address": "kala.fortresshost.ir",
+        "port": 443,
+        "id": "e09c2ee4-ccec-47b9-fe5c-9d3a3de10a8a",
+        "encryption": "mlkem768x25519plus.native.0rtt.0Vh97j6xS7KWSt0KJUlPGDqvOnB6YEWo0xWQ3HQgYm4"
       },
       "streamSettings": {
         "network": "xhttp",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "fi2.detectivegame.world",
-          "fingerprint": "chrome"
+          "serverName": "kala.fortresshost.ir",
+          "fingerprint": "chrome",
+          "alpn": [
+            "h2"
+          ]
         },
         "xhttpSettings": {
-          "path": "/xh",
-          "host": "fi2.detectivegame.world"
+          "path": "/Meh?di=443",
+          "host": "kala.fortresshost.ir"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -447,18 +446,26 @@
       "tag": "p_17"
     },
     {
-      "protocol": "trojan",
+      "protocol": "vless",
       "settings": {
-        "address": "45.135.228.80",
+        "address": "34.255.236.200",
         "port": 443,
-        "password": "UX82473651"
+        "id": "8ebb90ec-bc3e-4a67-b230-040cb9fd2229",
+        "encryption": "none"
       },
       "streamSettings": {
-        "network": "tcp",
+        "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "faithful-lemming.otter826.click",
-          "fingerprint": "chrome"
+          "serverName": "aws23-5f99.ir-learn.com",
+          "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu",
+          "host": "aws23-5f99.ir-learn.com"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -467,26 +474,24 @@
       "tag": "p_18"
     },
     {
-      "protocol": "vless",
+      "protocol": "trojan",
       "settings": {
-        "address": "ch3.skskks.top",
-        "port": 8010,
-        "id": "43875cea-4940-4e9c-8362-b3858171968f",
-        "encryption": "none"
+        "address": "lv.bloody-vpn.fun",
+        "port": 443,
+        "password": "YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm"
       },
       "streamSettings": {
-        "network": "xhttp",
+        "network": "grpc",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "ch3.skskks.top",
+          "serverName": "lv.bloody-vpn.fun",
           "fingerprint": "chrome",
           "alpn": [
             "h2"
           ]
         },
-        "xhttpSettings": {
-          "path": "/xh",
-          "host": "ch3.skskks.top"
+        "grpcSettings": {
+          "serviceName": "reserve"
         },
         "sockopt": {
           "dialerProxy": "fragment"
