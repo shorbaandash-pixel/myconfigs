@@ -23,9 +23,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "185.95.231.156",
-        "port": 443,
-        "id": "1f8cf47a-b66a-4916-979f-26edfcf44eea",
+        "address": "15.204.97.219",
+        "port": 23576,
+        "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -33,9 +33,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "www.apple.com",
-          "publicKey": "8eXftARun6KH38UZhuqIfPR1VF2DLS9RMBZEnF5k6To",
-          "shortId": "a3a578ab",
+          "serverName": "fuck.rkn",
+          "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+          "shortId": "01",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -45,7 +45,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "193.151.163.16",
+        "address": "76.9.109.52",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -67,9 +67,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "38.86.135.90",
-        "port": 52014,
-        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+        "address": "15.204.97.216",
+        "port": 23576,
+        "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -77,9 +77,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5",
+          "serverName": "fuck.rkn",
+          "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+          "shortId": "",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -89,9 +89,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "142.214.215.218",
-        "port": 52014,
-        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+        "address": "148.135.86.162",
+        "port": 10000,
+        "id": "327b1113-049e-4256-8d72-8815643dbb65",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -99,9 +99,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5",
+          "serverName": "addons.mozilla.org",
+          "publicKey": "DCbnS4mIPc1W2-wI0MGHhykwzf2nVuZvBadErSE6MxU",
+          "shortId": "a1b2c3d4",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -111,7 +111,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "173.232.182.16",
+        "address": "45.43.206.88",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -133,9 +133,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.43",
-        "port": 52014,
-        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+        "address": "38.145.220.193",
+        "port": 443,
+        "id": "07a4351f-f5c8-4739-b70a-f76c08c9c9a0",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -143,9 +143,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5",
+          "serverName": "www.cloudflare.com",
+          "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
+          "shortId": "446efed1ff571486",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -155,9 +155,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.70",
-        "port": 52014,
-        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+        "address": "195.123.240.202",
+        "port": 443,
+        "id": "4bd9a50d-204f-4df6-a8a8-120f4c4d0e61",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -165,9 +165,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5",
+          "serverName": "www.ubuntu.com",
+          "publicKey": "aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls",
+          "shortId": "b62a206e928f79e5",
           "spiderX": "/",
           "fingerprint": "chrome"
         }
@@ -177,7 +177,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.52",
+        "address": "107.158.254.10",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -199,9 +199,9 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "68.67.199.61",
-        "port": 52014,
-        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+        "address": "195.211.98.43",
+        "port": 443,
+        "id": "1b4b11d5-4c2d-4533-9a55-636757cdee94",
         "encryption": "none",
         "flow": "xtls-rprx-vision"
       },
@@ -209,11 +209,11 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5",
+          "serverName": "www.cloudflare.com",
+          "publicKey": "xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA",
+          "shortId": "9c56fddf237e8eaf",
           "spiderX": "/",
-          "fingerprint": "chrome"
+          "fingerprint": "firefox"
         }
       },
       "tag": "p_8"
@@ -221,7 +221,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "76.9.109.52",
+        "address": "173.232.182.16",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -243,7 +243,29 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "209.133.221.242",
+        "address": "104.247.222.25",
+        "port": 52014,
+        "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "cloudflare.com",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5",
+          "spiderX": "/",
+          "fingerprint": "random"
+        }
+      },
+      "tag": "p_10"
+    },
+    {
+      "protocol": "vless",
+      "settings": {
+        "address": "67.220.73.229",
         "port": 52014,
         "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
         "encryption": "none",
@@ -260,50 +282,26 @@
           "fingerprint": "chrome"
         }
       },
-      "tag": "p_10"
-    },
-    {
-      "protocol": "vless",
-      "settings": {
-        "address": "82.148.230.249",
-        "port": 443,
-        "id": "308e77f3-497c-44e9-bdd7-fef91bde53ac",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision"
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "www.apple.com",
-          "publicKey": "zn1jAkO7M5Uxt0efmijQMBlhYEdiWbI-q-r98hn39U8",
-          "shortId": "ae003b493b7cb759",
-          "spiderX": "/",
-          "fingerprint": "chrome"
-        }
-      },
       "tag": "p_11"
     },
     {
       "protocol": "vless",
       "settings": {
-        "address": "3.96.230.43",
-        "port": 443,
-        "id": "01a020fd-22a3-4684-9022-3df41b6b17ef",
+        "address": "162.159.135.42",
+        "port": 2087,
+        "id": "55d9ec38-1b8a-454b-981a-6acfe8f56d8c",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws93-89e0.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
+          "serverName": "fu.baiproxy.us.ci",
+          "fingerprint": "qq"
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc"
+          "path": "/?ed=2560",
+          "host": "fu.baiproxy.us.ci"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -314,23 +312,21 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "aws21-d83b.ir-learn.com",
-        "port": 443,
-        "id": "f08dd7d5-13d4-4bfa-9796-248feb4d1796",
+        "address": "104.18.32.7",
+        "port": 2087,
+        "id": "55d9ec38-1b8a-454b-981a-6acfe8f56d8c",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws21-d83b.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
+          "serverName": "fu.baiproxy.us.ci",
+          "fingerprint": "qq"
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"
+          "path": "/?ed=2560",
+          "host": "fu.baiproxy.us.ci"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -339,25 +335,22 @@
       "tag": "p_13"
     },
     {
-      "protocol": "vless",
+      "protocol": "trojan",
       "settings": {
-        "address": "44.227.253.200",
+        "address": "172.67.74.226",
         "port": 443,
-        "id": "1439cc9b-8906-45fc-aff0-205df9826cdf",
-        "encryption": "none"
+        "password": "01bb2e90-b0a3-8fea-2e5e-111cea1e3e7a"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws99-11a7.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
+          "serverName": "d1.charlie4871.workers.dev",
+          "fingerprint": "chrome"
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=lnspu70n21dxyww3i8ka654tpw7fl9i5u5fwsx585nm1fg7m3ndp60rnobzbqgl0"
+          "path": "/eyJqdW5rIjoiU1lRWEQyblRrSGUiLCJwcm90b2NvbCI6InRyIiwibW9kZSI6InByb3h5aXAiLCJwYW5lbElQcyI6W10sInJlbGF5SWR4Ijo0fQ==",
+          "host": "d1.charlie4871.workers.dev"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -366,25 +359,22 @@
       "tag": "p_14"
     },
     {
-      "protocol": "vless",
+      "protocol": "trojan",
       "settings": {
-        "address": "15.224.250.59",
+        "address": "104.21.48.100",
         "port": 443,
-        "id": "7122b26b-d44f-4013-84c7-be94e324dea7",
-        "encryption": "none"
+        "password": "01bb2e90-b0a3-8fea-2e5e-111cea1e3e7a"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws96-2b5b.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
+          "serverName": "d1.charlie4871.workers.dev",
+          "fingerprint": "chrome"
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=t3btdn8ivej77va5rf87uvm7zrp8vs5k42tdprssm14wd0qv7uvfanc21pkcc17m"
+          "path": "/eyJqdW5rIjoiU1lRWEQyblRrSGUiLCJwcm90b2NvbCI6InRyIiwibW9kZSI6InByb3h5aXAiLCJwYW5lbElQcyI6W10sInJlbGF5SWR4Ijo0fQ==",
+          "host": "d1.charlie4871.workers.dev"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -393,23 +383,22 @@
       "tag": "p_15"
     },
     {
-      "protocol": "vless",
+      "protocol": "trojan",
       "settings": {
-        "address": "143.246.202.102",
-        "port": 8010,
-        "id": "43875cea-4940-4e9c-8362-b3858171968f",
-        "encryption": "none"
+        "address": "162.159.135.42",
+        "port": 443,
+        "password": "01bb2e90-b0a3-8fea-2e5e-111cea1e3e7a"
       },
       "streamSettings": {
-        "network": "xhttp",
+        "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "ch2.skskks.top",
-          "fingerprint": "firefox"
+          "serverName": "d1.charlie4871.workers.dev",
+          "fingerprint": "chrome"
         },
-        "xhttpSettings": {
-          "path": "/xh",
-          "host": "ch2.skskks.top"
+        "wsSettings": {
+          "path": "/eyJqdW5rIjoiU1lRWEQyblRrSGUiLCJwcm90b2NvbCI6InRyIiwibW9kZSI6InByb3h5aXAiLCJwYW5lbElQcyI6W10sInJlbGF5SWR4Ijo0fQ==",
+          "host": "d1.charlie4871.workers.dev"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -420,24 +409,24 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "kala.fortresshost.ir",
+        "address": "172.67.74.226",
         "port": 443,
-        "id": "e09c2ee4-ccec-47b9-fe5c-9d3a3de10a8a",
-        "encryption": "mlkem768x25519plus.native.0rtt.0Vh97j6xS7KWSt0KJUlPGDqvOnB6YEWo0xWQ3HQgYm4"
+        "id": "2e305ebe-f6e6-4689-b32f-cd04ab5ff541",
+        "encryption": "none"
       },
       "streamSettings": {
-        "network": "xhttp",
+        "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "kala.fortresshost.ir",
+          "serverName": "IdB8ONMVbntuYT5t7t6cEJfw8vLrb.paGEs.DeV",
           "fingerprint": "chrome",
           "alpn": [
-            "h2"
+            "http/1.1"
           ]
         },
-        "xhttpSettings": {
-          "path": "/Meh?di=443",
-          "host": "kala.fortresshost.ir"
+        "wsSettings": {
+          "path": "/vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj",
+          "host": "idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -448,24 +437,24 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "34.255.236.200",
+        "address": "162.159.135.42",
         "port": 443,
-        "id": "8ebb90ec-bc3e-4a67-b230-040cb9fd2229",
+        "id": "2e305ebe-f6e6-4689-b32f-cd04ab5ff541",
         "encryption": "none"
       },
       "streamSettings": {
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws23-5f99.ir-learn.com",
+          "serverName": "IdB8ONMVbntuYT5t7t6cEJfw8vLrb.paGEs.DeV",
           "fingerprint": "chrome",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu",
-          "host": "aws23-5f99.ir-learn.com"
+          "path": "/vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj",
+          "host": "idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev"
         },
         "sockopt": {
           "dialerProxy": "fragment"
@@ -474,24 +463,26 @@
       "tag": "p_18"
     },
     {
-      "protocol": "trojan",
+      "protocol": "vless",
       "settings": {
-        "address": "lv.bloody-vpn.fun",
+        "address": "104.18.32.7",
         "port": 443,
-        "password": "YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm"
+        "id": "2e305ebe-f6e6-4689-b32f-cd04ab5ff541",
+        "encryption": "none"
       },
       "streamSettings": {
-        "network": "grpc",
+        "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "lv.bloody-vpn.fun",
+          "serverName": "IdB8ONMVbntuYT5t7t6cEJfw8vLrb.paGEs.DeV",
           "fingerprint": "chrome",
           "alpn": [
-            "h2"
+            "http/1.1"
           ]
         },
-        "grpcSettings": {
-          "serviceName": "reserve"
+        "wsSettings": {
+          "path": "/vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj",
+          "host": "idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev"
         },
         "sockopt": {
           "dialerProxy": "fragment"
