@@ -1,2 +1,2 @@
-vless://2ca3acb7-7528-45ab-b1f6-ecf27a3f5ed5@104.18.32.7:2083?security=tls&fp=unsafe&sni=mizan.testupload.ir&type=ws&headerType=none&host=mizan.testupload.ir&path=%2Fghortangooleh#%E2%9A%A1 CF-CLEAN | VLESS | 1092ms
-vless://2ca3acb7-7528-45ab-b1f6-ecf27a3f5ed5@162.159.135.42:2083?security=tls&fp=unsafe&sni=mizan.testupload.ir&type=ws&headerType=none&host=mizan.testupload.ir&path=%2Fghortangooleh#%E2%9A%A1 CF-CLEAN | VLESS | 1106ms
+vless://3afeca27-8f56-4573-aa5d-1b6739586e54@104.18.32.7:2053?encryption=none&security=tls&sni=cld.kharabetam.de&fp=chrome&alpn=h3%2Ch2%2Chttp%2F1.1&type=ws&host=cld.kharabetam.de&path=%2FNoBodyKnowS#%E2%9A%A1 CF-CLEAN | VLESS | 1191ms
+vless://3afeca27-8f56-4573-aa5d-1b6739586e54@162.159.135.42:2053?encryption=none&security=tls&sni=cld.kharabetam.de&fp=chrome&alpn=h3%2Ch2%2Chttp%2F1.1&type=ws&host=cld.kharabetam.de&path=%2FNoBodyKnowS#%E2%9A%A1 CF-CLEAN | VLESS | 1195ms
